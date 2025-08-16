@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BrightCart - Your Digital Store</title>
+  <meta name="description" content="BrightCart - Shop websites, digital products, ebooks, templates, and graphics.">
+  <meta property="og:title" content="BrightCart - Your Digital Store">
+  <meta property="og:description" content="Shop websites, digital products, ebooks, templates, and graphics.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://brightcart.local">
+  <style>
+    /* RESET */
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family: Arial, sans-serif; background:#fff; color:#111; }
+
+    /* COLORS */
+    :root {
+      --yellow:#FFD400;
+      --charcoal:#111111;
+      --teal:#22A699;
+      --white:#FFFFFF;
+      --gray:#f7f7f7;
+    }
+
+    header {
+      background:var(--charcoal);
+      color:var(--white);
+      padding:1rem 2rem;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      position:sticky;
+      top:0;
+      z-index:1000;
+    }
+    header h1 {
+      font-size:1.5rem;
+      color:var(--yellow);
+    }
+    nav ul {
+      list-style:none;
+      display:flex;
+      gap:1rem;
+    }
+    nav a {
+      text-decoration:none;
+      color:var(--white);
+      font-weight:bold;
+      transition:color 0.3s;
+    }
+    nav a:hover { color:var(--yellow); }
+
+    .hero {
+      background:linear-gradient(to right, var(--yellow), var(--teal));
+      padding:5rem 2rem;
+      text-align:center;
+      color:var(--charcoal);
+    }
+    .hero h2 { font-size:2.5rem; margin-bottom:1rem; }
+    .hero p { font-size:1.2rem; margin-bottom:1.5rem; }
+    .btn {
+      background:var(--charcoal);
+      color:var(--yellow);
+      padding:0.75rem 1.5rem;
+      border:none;
+      cursor:pointer;
+      font-weight:bold;
+      border-radius:6px;
+      transition:0.3s;
+      text-decoration:none;
+    }
+    .btn:hover { background:var(--teal); color:var(--white); }
+
+    .trust-badges {
+      display:flex;
+      justify-content:center;
+      gap:2rem;
+      background:var(--gray);
+      padding:2rem;
+      flex-wrap:wrap;
+    }
+    .trust-badges div {
+      text-align:center;
+      flex:1;
+      min-width:150px;
+    }
+    .trust-badges img {
+      width:50px;
+      margin-bottom:0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <h1>BrightCart</h1>
+    <nav>
+      <ul>
+        <li><a href="#home">Home</a></li>
+        <li><a href="#catalog">Shop</a></li>
+        <li><a href="#blog">Blog</a></li>
+        <li><a href="#help">Help</a></li>
+        <li><a href="#account">Account</a></li>
+        <li><a href="#admin">Admin</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <h2>Welcome to BrightCart</h2>
+    <p>Your one-stop shop for websites, digital products, ebooks, templates, and graphics.</p>
+    <a href="#catalog" class="btn">Start Shopping</a>
+  </section>
+
+  <!-- TRUST BADGES -->
+  <section class="trust-badges">
+    <div>
+      <img src="https://via.placeholder.com/50" alt="Secure Payments">
+      <p>Secure Payments</p>
+    </div>
+    <div>
+      <img src="https://via.placeholder.com/50" alt="Instant Delivery">
+      <p>Instant Delivery</p>
+    </div>
+    <div>
+      <img src="https://via.placeholder.com/50" alt="Trusted Sellers">
+      <p>Trusted Sellers</p>
+    </div>
+    <div>
+      <img src="https://via.placeholder.com/50" alt="24/7 Support">
+      <p>24/7 Support</p>
+    </div>
+  </section>
+<!-- ================== PRODUCT CATALOG ================== -->
+<section class="catalog" id="catalog">
+  <h2 class="section-title">Shop Our Products</h2>
+  
+  <!-- Search & Filters -->
+  <div class="filters">
+    <input type="text" id="searchBox" placeholder="Search products...">
+    <select id="categoryFilter">
+      <option value="all">All Categories</option>
+      <option value="fashion">Fashion</option>
+      <option value="electronics">Electronics</option>
+      <option value="home">Home</option>
+      <option value="books">Books</option>
+    </select>
+    <input type="number" id="minPrice" placeholder="Min $" min="0">
+    <input type="number" id="maxPrice" placeholder="Max $" min="0">
+    <button onclick="applyFilters()">Filter</button>
+  </div>
+
+  <!-- Product Grid -->
+  <div class="product-grid" id="productGrid">
+    <!-- Products will be injected by JS -->
+  </div>
+</section>
+
+<!-- ================== PRODUCT DETAIL MODAL ================== -->
+<div id="productModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <img id="modalImage" src="" alt="">
+    <h2 id="modalTitle"></h2>
+    <p id="modalDesc"></p>
+    <p class="price" id="modalPrice"></p>
+    <button onclick="addToCart()">Add to Cart</button>
+  </div>
+</div>
+
+<style>
+.catalog { padding:60px 20px; background:#fff; }
+.catalog .section-title { font-size:2rem; margin-bottom:20px; }
+.filters { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px; }
+.filters input, .filters select, .filters button {
+  padding:10px; border:1px solid #ddd; border-radius:6px;
+}
+.product-grid {
+  display:grid;
+  grid-template-columns: repeat(auto-fit,minmax(200px,1fr));
+  gap:20px;
+}
+.product-card {
+  background:#fff; border:1px solid #eee; border-radius:10px;
+  padding:15px; text-align:center; transition:0.3s; cursor:pointer;
+}
+.product-card:hover { box-shadow:0 4px 12px rgba(0,0,0,0.1); transform:translateY(-5px); }
+.product-card img { width:100%; height:180px; object-fit:cover; border-radius:8px; margin-bottom:10px; }
+.product-card h3 { font-size:1rem; margin:5px 0; }
+.product-card .price { color:#22A699; font-weight:bold; }
+.modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); justify-content:center; align-items:center; z-index:999; }
+.modal-content {
+  background:#fff; padding:20px; border-radius:12px; width:90%; max-width:500px;
+  text-align:center; position:relative;
+}
+.modal-content img { width:100%; border-radius:8px; margin-bottom:15px; }
+.modal-content .close { position:absolute; right:15px; top:10px; font-size:1.5rem; cursor:pointer; }
+</style>
+
+<script>
+// ====== Seeded Products ======
+const products = [
+  {id:1, name:"Classic White T-Shirt", category:"fashion", price:20, img:"https://picsum.photos/300/200?1", desc:"Soft cotton T-shirt for everyday wear."},
+  {id:2, name:"Wireless Earbuds", category:"electronics", price:65, img:"https://picsum.photos/300/200?2", desc:"High-quality sound with noise cancellation."},
+  {id:3, name:"Modern Sofa", category:"home", price:300, img:"https://picsum.photos/300/200?3", desc:"Comfortable 3-seater sofa."},
+  {id:4, name:"Cookbook Deluxe", category:"books", price:25, img:"https://picsum.photos/300/200?4", desc:"Delicious recipes for all occasions."},
+  {id:5, name:"Stylish Sneakers", category:"fashion", price:55, img:"https://picsum.photos/300/200?5", desc:"Trendy sneakers for casual wear."},
+  {id:6, name:"Smartphone Pro", category:"electronics", price:799, img:"https://picsum.photos/300/200?6", desc:"Latest generation smartphone with AI camera."},
+  {id:7, name:"Table Lamp", category:"home", price:40, img:"https://picsum.photos/300/200?7", desc:"Warm light lamp for your desk."},
+  {id:8, name:"Novel: Adventure Time", category:"books", price:15, img:"https://picsum.photos/300/200?8", desc:"Bestselling adventure novel."},
+  // Add more up to 24...
+];
+
+// ====== Render Products ======
+function renderProducts(list=products) {
+  const grid = document.getElementById("productGrid");
+  grid.innerHTML = "";
+  list.forEach(p=>{
+    grid.innerHTML += `
+      <div class="product-card" onclick="openModal(${p.id})">
+        <img src="${p.img}" alt="${p.name}">
+        <h3>${p.name}</h3>
+        <p class="price">$${p.price}</p>
+      </div>
+    `;
+  });
+}
+renderProducts();
+
+// ====== Filters ======
+function applyFilters(){
+  let term = document.getElementById("searchBox").value.toLowerCase();
+  let cat = document.getElementById("categoryFilter").value;
+  let min = Number(document.getElementById("minPrice").value) || 0;
+  let max = Number(document.getElementById("maxPrice").value) || Infinity;
+  const filtered = products.filter(p=>
+    (cat=="all" || p.category==cat) &&
+    p.name.toLowerCase().includes(term) &&
+    p.price>=min && p.price<=max
+  );
+  renderProducts(filtered);
+}
+
+// ====== Modal ======
+let selectedProduct=null;
+function openModal(id){
+  selectedProduct = products.find(p=>p.id==id);
+  document.getElementById("modalImage").src=selectedProduct.img;
+  document.getElementById("modalTitle").innerText=selectedProduct.name;
+  document.getElementById("modalDesc").innerText=selectedProduct.desc;
+  document.getElementById("modalPrice").innerText="$"+selectedProduct.price;
+  document.getElementById("productModal").style.display="flex";
+}
+function closeModal(){ document.getElementById("productModal").style.display="none"; }
+
+// ====== Cart (localStorage) ======
+function addToCart(){
+  let cart = JSON.parse(localStorage.getItem("cart")||"[]");
+  cart.push(selectedProduct);
+  localStorage.setItem("cart", JSON.stringify(cart));
+  alert(selectedProduct.name+" added to cart!");
+  closeModal();
+}
+</script>
+    <!-- ================= PRODUCT DETAIL PAGE ================= -->
+    <section id="product-detail" class="hidden p-6">
+      <div class="flex flex-col md:flex-row gap-6">
+        <div class="flex-1">
+          <img id="detail-img" src="https://via.placeholder.com/500x500?text=Product" alt="Product Image" class="w-full h-auto rounded-lg shadow">
+        </div>
+        <div class="flex-1">
+          <h2 id="detail-title" class="text-2xl font-bold mb-2">Product Name</h2>
+          <p id="detail-desc" class="mb-4 text-gray-700">This is a detailed description of the product. Features, benefits, and details go here.</p>
+          <p id="detail-price" class="text-xl font-bold text-yellow-600 mb-4">$0.00</p>
+          <button onclick="addToCart(currentProduct)" class="bg-yellow-400 hover:bg-yellow-500 text-black px-6 py-2 rounded shadow">Add to Cart</button>
+        </div>
+      </div>
+
+      <!-- Reviews -->
+      <div class="mt-8">
+        <h3 class="text-xl font-bold mb-2">Customer Reviews</h3>
+        <div id="reviews" class="space-y-2">
+          <p><strong>Alice:</strong> ⭐⭐⭐⭐⭐ Excellent product!</p>
+          <p><strong>David:</strong> ⭐⭐⭐⭐ Great value for money.</p>
+        </div>
+        <div class="mt-4">
+          <textarea id="review-input" placeholder="Write your review..." class="w-full border rounded p-2"></textarea>
+          <button onclick="submitReview()" class="mt-2 bg-teal-500 hover:bg-teal-600 text-white px-4 py-1 rounded">Submit</button>
+        </div>
+      </div>
+
+      <!-- Recommendations -->
+      <div class="mt-10">
+        <h3 class="text-xl font-bold mb-4">You May Also Like</h3>
+        <div id="recommendations" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <!-- Recommended products will be injected here -->
+        </div>
+      </div>
+
+      <!-- Embedded Video -->
+      <div class="mt-10">
+        <h3 class="text-xl font-bold mb-4">See It in Action</h3>
+        <video controls class="w-full rounded shadow">
+          <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+          Your browser does not support video.
+        </video>
+      </div>
+    </section>
+    <!-- ================= USER ACCOUNT ================= -->
+    <section id="account" class="p-6 max-w-3xl mx-auto">
+      <h2 class="text-2xl font-bold mb-4">Your Account</h2>
+      <div id="auth-section">
+        <div id="login-form">
+          <h3 class="font-semibold">Login</h3>
+          <input type="email" id="login-email" placeholder="Email" class="border p-2 w-full mb-2"/>
+          <input type="password" id="login-pass" placeholder="Password" class="border p-2 w-full mb-2"/>
+          <button onclick="loginUser()" class="bg-yellow-400 px-4 py-2 rounded">Login</button>
+        </div>
+        <hr class="my-4"/>
+        <div id="register-form">
+          <h3 class="font-semibold">Register</h3>
+          <input type="text" id="reg-name" placeholder="Name" class="border p-2 w-full mb-2"/>
+          <input type="email" id="reg-email" placeholder="Email" class="border p-2 w-full mb-2"/>
+          <input type="password" id="reg-pass" placeholder="Password" class="border p-2 w-full mb-2"/>
+          <button onclick="registerUser()" class="bg-teal-500 text-white px-4 py-2 rounded">Register</button>
+        </div>
+      </div>
+      <div id="account-info" class="hidden">
+        <h3 class="font-semibold mb-2">Welcome, <span id="user-name"></span></h3>
+        <p>Email: <span id="user-email"></span></p>
+        <button onclick="logoutUser()" class="bg-red-500 text-white px-4 py-2 mt-4 rounded">Logout</button>
+      </div>
+    </section>
+
+    <!-- ================= BLOG ================= -->
+    <section id="blog" class="p-6 bg-gray-50">
+      <h2 class="text-2xl font-bold mb-4 text-center">Latest Blog Posts</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <article class="border p-4 rounded bg-white shadow">
+          <h3 class="font-semibold text-lg mb-2">Top 10 Must-Have Gadgets</h3>
+          <p class="text-sm mb-2">Discover the best tech products for 2025...</p>
+          <a href="#" class="text-teal-600 text-sm">Read More</a>
+        </article>
+        <article class="border p-4 rounded bg-white shadow">
+          <h3 class="font-semibold text-lg mb-2">Sustainable Shopping Guide</h3>
+          <p class="text-sm mb-2">Learn how to shop eco-friendly products...</p>
+          <a href="#" class="text-teal-600 text-sm">Read More</a>
+        </article>
+        <article class="border p-4 rounded bg-white shadow">
+          <h3 class="font-semibold text-lg mb-2">BrightCart News & Updates</h3>
+          <p class="text-sm mb-2">See what’s new with our platform...</p>
+          <a href="#" class="text-teal-600 text-sm">Read More</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= HELP CENTER ================= -->
+    <section id="help" class="p-6">
+      <h2 class="text-2xl font-bold mb-4 text-center">Help Center</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+        <div class="border p-4 rounded bg-white shadow">
+          <h3 class="font-semibold">How to Order</h3>
+          <p class="text-sm">Add items to your cart, proceed to checkout, and confirm your order with payment.</p>
+        </div>
+        <div class="border p-4 rounded bg-white shadow">
+          <h3 class="font-semibold">Shipping Info</h3>
+          <p class="text-sm">We ship globally within 5-7 days. Free shipping on orders above $100.</p>
+        </div>
+        <div class="border p-4 rounded bg-white shadow">
+          <h3 class="font-semibold">Returns & Refunds</h3>
+          <p class="text-sm">You can return items within 30 days for a full refund or replacement.</p>
+        </div>
+        <div class="border p-4 rounded bg-white shadow">
+          <h3 class="font-semibold">Contact Support</h3>
+          <p class="text-sm">Email: support@brightcart.com | Phone: +1 234 567 890</p>
+        </div>
+      </div>
+    </section>
+  <!-- ================== USER ACCOUNT ================== -->
+  <section id="account">
+    <h2>User Account</h2>
+    <div class="form-box">
+      <h3>Login</h3>
+      <input type="email" id="loginEmail" placeholder="Email">
+      <input type="password" id="loginPassword" placeholder="Password">
+      <button onclick="login()">Login</button>
+    </div>
+    <div class="form-box">
+      <h3>Register</h3>
+      <input type="text" id="regName" placeholder="Name">
+      <input type="email" id="regEmail" placeholder="Email">
+      <input type="password" id="regPassword" placeholder="Password">
+      <button onclick="register()">Register</button>
+    </div>
+    <div id="accountDetails"></div>
+  </section>
+
+  <!-- ================== BLOG ================== -->
+  <section id="blog">
+    <h2>Latest from Our Blog</h2>
+    <article>
+      <h3>Top 5 Digital Trends of 2025</h3>
+      <p>Stay ahead with AI, blockchain, and next-gen e-commerce tools...</p>
+    </article>
+    <article>
+      <h3>Why UX is the Future of Sales</h3>
+      <p>Beautiful design increases conversion and brand loyalty...</p>
+    </article>
+  </section>
+
+  <!-- ================== HELP CENTER ================== -->
+  <section id="help">
+    <h2>Help Center</h2>
+    <p><strong>FAQ:</strong></p>
+    <p>Q: How do I track my order?<br>A: Log in and check “My Orders”.</p>
+    <p>Q: What payment methods are supported?<br>A: All major cards and PayPal.</p>
+    <p>Need more help? Email <a href="mailto:support@brightcart.com">support@brightcart.com</a></p>
+  </section>
+
+  <!-- ================== ADMIN DASHBOARD ================== -->
+  <section id="admin">
+    <h2>Admin Dashboard</h2>
+    <div class="metrics">
+      <div class="metric-card">
+        <h3>Total Sales</h3>
+        <p id="salesMetric">$12,340</p>
+      </div>
+      <div class="metric-card">
+        <h3>Orders Today</h3>
+        <p id="ordersMetric">56</p>
+      </div>
+      <div class="metric-card">
+        <h3>New Users</h3>
+        <p id="usersMetric">23</p>
+      </div>
+    </div>
+    <button onclick="exportCSV()">Export CSV</button>
+  </section>
+
+  <!-- ================== FOOTER ================== -->
+  <footer>
+    <p>&copy; 2025 BrightCart. All rights reserved.</p>
+    <p>
+      <a href="#about">About</a> |
+      <a href="#help">Help Center</a> |
+      <a href="#blog">Blog</a>
+    </p>
+  </footer>
+    <!-- ================= HELP CENTER ================= -->
+    <section id="help" class="py-16 bg-gray-50">
+      <div class="max-w-6xl mx-auto px-4">
+        <h2 class="text-3xl font-bold text-center mb-8">Help Center</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <!-- FAQs -->
+          <div>
+            <h3 class="text-xl font-semibold mb-4">Frequently Asked Questions</h3>
+            <div class="mb-3">
+              <p class="font-semibold">How do I place an order?</p>
+              <p class="text-gray-600">Browse products, add them to cart, and proceed to checkout.</p>
+            </div>
+            <div class="mb-3">
+              <p class="font-semibold">What payment methods do you accept?</p>
+              <p class="text-gray-600">We accept cards, PayPal, and mobile payments.</p>
+            </div>
+            <div class="mb-3">
+              <p class="font-semibold">How do I track my order?</p>
+              <p class="text-gray-600">Once shipped, you’ll receive an email with tracking details.</p>
+            </div>
+          </div>
+
+          <!-- Contact Form -->
+          <div>
+            <h3 class="text-xl font-semibold mb-4">Contact Us</h3>
+            <form id="contactForm" class="space-y-4">
+              <input type="text" placeholder="Your Name" class="w-full p-2 border rounded">
+              <input type="email" placeholder="Your Email" class="w-full p-2 border rounded">
+              <textarea placeholder="Message" rows="4" class="w-full p-2 border rounded"></textarea>
+              <button type="submit" class="bg-[#FFD400] text-black px-4 py-2 rounded font-semibold">Send Message</button>
+            </form>
+            <p id="contactMsg" class="mt-2 text-green-600 hidden">✅ Message sent successfully!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="bg-[#111111] text-white py-8 mt-16">
+      <div class="max-w-6xl mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div>
+          <h3 class="font-bold text-lg mb-2">BrightCart</h3>
+          <p>Your one-stop shop for digital products, templates, and more.</p>
+        </div>
+        <div>
+          <h3 class="font-bold mb-2">Quick Links</h3>
+          <ul>
+            <li><a href="#home" class="hover:underline">Home</a></li>
+            <li><a href="#products" class="hover:underline">Shop</a></li>
+            <li><a href="#blog" class="hover:underline">Blog</a></li>
+            <li><a href="#help" class="hover:underline">Help Center</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="font-bold mb-2">Contact</h3>
+          <p>Email: support@brightcart.com</p>
+          <p>Phone: +254 700 123 456</p>
+        </div>
+        <div>
+          <h3 class="font-bold mb-2">Follow Us</h3>
+          <div class="flex space-x-3">
+            <a href="#" class="hover:text-[#FFD400]">Facebook</a>
+            <a href="#" class="hover:text-[#FFD400]">Twitter</a>
+            <a href="#" class="hover:text-[#FFD400]">Instagram</a>
+          </div>
+        </div>
+      </div>
+      <p class="text-center mt-6 text-gray-400">© 2025 BrightCart. All rights reserved.</p>
+    </footer>
+
+    <!-- ================= JS SCRIPTS ================= -->
+    <script>
+      // Product Data (Seeded 24 Items)
+      const products = [
+        {id:1, name:"Ebook Mastery", category:"ebooks", price:15, img:"https://via.placeholder.com/200", desc:"Learn from top ebooks."},
+        {id:2, name:"Modern Template Pack", category:"templates", price:25, img:"https://via.placeholder.com/200", desc:"Beautiful web templates."},
+        {id:3, name:"Pro Graphics Kit", category:"graphics", price:30, img:"https://via.placeholder.com/200", desc:"Editable graphics pack."},
+        {id:4, name:"UI Starter Kit", category:"digital", price:20, img:"https://via.placeholder.com/200", desc:"Perfect for startups."},
+        {id:5, name:"Photography Presets", category:"digital", price:18, img:"https://via.placeholder.com/200", desc:"Enhance your photos."},
+        {id:6, name:"Business Planner", category:"ebooks", price:22, img:"https://via.placeholder.com/200", desc:"Excel business planner."},
+        // ... Add until 24 items
+      ];
+
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+      // Render Products
+      const productList = document.getElementById("productList");
+      function displayProducts(items){
+        productList.innerHTML = "";
+        items.forEach(p=>{
+          productList.innerHTML += `
+            <div class="bg-white p-4 rounded shadow hover:shadow-lg">
+              <img src="${p.img}" alt="${p.name}" class="w-full h-40 object-cover rounded mb-3">
+              <h3 class="font-bold">${p.name}</h3>
+              <p class="text-gray-600">${p.desc}</p>
+              <p class="text-[#22A699] font-bold">$${p.price}</p>
+              <button onclick="addToCart(${p.id})" class="bg-[#FFD400] px-3 py-1 mt-2 rounded">Add to Cart</button>
+            </div>
+          `;
+        });
+      }
+      displayProducts(products);
+
+      // Search & Filter
+      document.getElementById("searchInput").addEventListener("input", (e)=>{
+        const val = e.target.value.toLowerCase();
+        const filtered = products.filter(p=>p.name.toLowerCase().includes(val));
+        displayProducts(filtered);
+      });
+
+      // Cart
+      function addToCart(id){
+        const prod = products.find(p=>p.id==id);
+        cart.push(prod);
+        localStorage.setItem("cart", JSON.stringify(cart));
+        updateCartCount();
+        alert(prod.name+" added to cart!");
+      }
+      function updateCartCount(){
+        document.getElementById("cartCount").innerText = cart.length;
+      }
+      updateCartCount();
+
+      // Contact Form
+      document.getElementById("contactForm").addEventListener("submit", function(e){
+        e.preventDefault();
+        document.getElementById("contactMsg").classList.remove("hidden");
+      });
+    </script>
+
+  </body>
+</html>
